@@ -1,0 +1,17 @@
+fastapi==0.110.0
+uvicorn==0.28.0
+celery==5.3.6
+redis==5.0.3
+pydantic==2.6.4
+pydantic-settings==2.2.1
+sqlalchemy==2.0.29
+psycopg2-binary==2.9.9
+alembic==1.13.1
+openai==1.14.2
+tree-sitter==0.21.3
+docker==7.0.0
+pygithub==2.3.0
+structlog==24.1.0
+tenacity==8.2.3
+python-multipart==0.0.9
+websockets==12.0

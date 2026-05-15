@@ -1,0 +1,279 @@
+# =========================================================
+# AUTONOMOUS AI CI/CD PLATFORM - .gitignore
+# =========================================================
+
+# -----------------------------
+# Python
+# -----------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Type checkers
+.mypy_cache/
+.pyre/
+.pytype/
+
+# Ruff / lint
+.ruff_cache/
+
+# Virtual environments
+.env
+.env.*
+.venv/
+venv/
+ENV/
+env/
+
+# -----------------------------
+# FastAPI / Backend
+# -----------------------------
+*.db
+*.sqlite3
+logs/
+tmp/
+temp/
+runtime/
+
+# Session artifacts
+sessions/
+artifacts/
+patches/
+workspace/
+
+# AI generated outputs
+ai_outputs/
+agent_cache/
+
+# -----------------------------
+# Node.js / Next.js
+# -----------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Next.js
+.next/
+out/
+.vercel/
+
+# Turborepo
+.turbo/
+
+# Build outputs
+dist/
+build/
+
+# -----------------------------
+# Docker
+# -----------------------------
+docker-data/
+docker-volumes/
+
+# Ignore sandbox temp containers
+sandbox-workspaces/
+sandbox-cache/
+
+# Docker overrides
+docker-compose.override.yml
+
+# -----------------------------
+# Redis / Celery
+# -----------------------------
+celerybeat-schedule
+celerybeat.pid
+
+# -----------------------------
+# PostgreSQL
+# -----------------------------
+postgres-data/
+
+# -----------------------------
+# IDEs / Editors
+# -----------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# -----------------------------
+# OS files
+# -----------------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------------
+# Logs
+# -----------------------------
+*.log
+logs/
+*.out
+
+# -----------------------------
+# Secrets / Credentials
+# -----------------------------
+.env.local
+.env.production
+.env.development
+
+secrets/
+credentials/
+*.pem
+*.key
+*.crt
+
+# GitHub App credentials
+github-app.private-key.pem
+
+# OpenAI / API secrets
+openai_key.txt
+
+# -----------------------------
+# Terraform / Infra
+# -----------------------------
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# -----------------------------
+# Kubernetes
+# -----------------------------
+kubeconfig.yaml
+
+# -----------------------------
+# Temporary patch files
+# -----------------------------
+*.patch
+*.diff
+
+# -----------------------------
+# Generated reports
+# -----------------------------
+reports/
+benchmark-results/
+
+# -----------------------------
+# Tree-sitter generated files
+# -----------------------------
+.parsers/
+
+# -----------------------------
+# Cache directories
+# -----------------------------
+.cache/
+.cache-loader/
+
+# -----------------------------
+# Jupyter
+# -----------------------------
+.ipynb_checkpoints/
+
+# -----------------------------
+# Coverage / profiling
+# -----------------------------
+.prof
+.profraw
+.profdata
+
+# -----------------------------
+# Binary files
+# -----------------------------
+*.exe
+*.dll
+*.dylib
+*.o
+*.a
+
+# -----------------------------
+# Local test repos
+# -----------------------------
+test-repositories/
+cloned-repos/
+
+# -----------------------------
+# Sandbox execution artifacts
+# -----------------------------
+sandbox-runs/
+executor-state/
+
+# -----------------------------
+# Websocket temp state
+# -----------------------------
+ws-state/
+
+# -----------------------------
+# AI token/cache tracking
+# -----------------------------
+token-cache/
+embedding-cache/
+
+# -----------------------------
+# Ignore generated frontend envs
+# -----------------------------
+frontend/.env
+frontend/.env.local
+
+# -----------------------------
+# Mac/Linux hidden files
+# -----------------------------
+.fseventsd
+.Trashes
+
+# -----------------------------
+# Optional lock files
+# (uncomment depending on team policy)
+# -----------------------------
+
+# poetry.lock
+# Pipfile.lock
+
+# -----------------------------
+# Keep important empty dirs
+# -----------------------------
+!.gitkeep
