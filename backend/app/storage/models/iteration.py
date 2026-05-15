@@ -13,7 +13,7 @@ class Iteration(Base):
     status = Column(String(50)) # SUCCESS, FAILED
     created_at = Column(DateTime, server_default=func.now())
 
-    session = relationship("Session")
+    session = relationship("Session", back_populates="iterations")
     build_logs = relationship("BuildLog", back_populates="iteration")
     patches = relationship("Patch", back_populates="iteration")
     agent_outputs = relationship("AgentOutput", back_populates="iteration")

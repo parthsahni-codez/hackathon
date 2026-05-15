@@ -1,76 +1,88 @@
 # Autonomous AI Repository Repair Platform
 
-This project is an autonomous platform that takes a GitHub repository URL, creates a sandbox environment using Docker, uses AI agents to diagnose and repair issues or failures, and submits the fixes.
+Backend-first system that accepts **public** GitHub repository URLs, clones them into isolated Docker sandboxes, runs builds/tests, uses specialized AI agents to generate validated patches, and optionally opens pull requests from an organization fork.
 
-## Codebase Analysis
-
-### Architecture Overview
-1.  **FastAPI Backend (`api` service)**: Handles REST endpoints and WebSocket connections.
-    *   `POST /sessions`: Submits a new repository URL for repair. This queues a background Celery task.
-    *   `GET /sessions/{session_id}`: Retrieves the current status of the repair session.
-    *   `WS /sessions/{session_id}/stream`: WebSocket connection to stream real-time logs from the Celery worker to the client.
-2.  **Celery Worker (`worker` service)**: Processes the heavy lifting in the background. It clones repositories, creates isolated Docker environments, runs builds/tests, and utilizes AI agents (via OpenRouter) to attempt repairs.
-3.  **PostgreSQL (`postgres` service)**: Relational database to persist session data, repository metadata, and repair logs.
-4.  **Redis (`redis` service)**: Used as the message broker for Celery to manage the task queue and potentially for caching.
-
-### Key Technologies
-*   **Python 3.12**
-*   **FastAPI** for API and WebSockets
-*   **Celery** for asynchronous task queuing
-*   **SQLAlchemy** & **Alembic** for ORM and database migrations
-*   **Docker Compose** for orchestration
-*   **Docker SDK for Python** (`docker` package) to orchestrate nested Docker sandbox environments.
-
----
-
-## Server Setup & Startup Instructions
-
-The easiest way to run the entire stack (API, Worker, Database, Cache) is using Docker Compose.
+## Quick start (Docker Compose)
 
 ### Prerequisites
-1.  **Docker Desktop** must be installed and running on your system.
-2.  Your `backend/.env` file should be properly populated. It must at least contain the necessary external API keys:
-    *   `OPENROUTER_API_KEY` (required for AI agents)
-    *   `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (if utilizing GitHub integrations)
 
-### Starting the Server using Docker Compose
+- Docker Desktop running
+- `OPENROUTER_API_KEY` for AI repair (copy `backend/.env.example` → `backend/.env` and fill in)
 
-1.  **Open a Terminal** (PowerShell, Command Prompt, or WSL).
-2.  **Navigate to the project root directory** (where `docker-compose.yml` is located):
-    ```powershell
-    cd c:\Users\PRATEEK\Desktop\Deployer
-    ```
-3.  **Build and Start the containers**:
-    ```powershell
-    docker-compose up -d --build
-    ```
-    *   `-d` runs the containers in detached mode (in the background).
-    *   `--build` ensures the images use the latest version of your code and requirements.
+### Start the stack
 
-### Verifying the Setup
-
-*   **API Documentation**: Once running, open your browser and navigate to [http://localhost:8000/docs](http://localhost:8000/docs) to see the interactive Swagger UI for your API.
-*   **Check Logs**: If something isn't working, check the logs for all services:
-    ```powershell
-    docker-compose logs -f
-    ```
-    *(To check a specific service, append its name, e.g., `docker-compose logs -f api` or `docker-compose logs -f worker`)*
-
-### Stopping the Server
-To stop the services while preserving the database data:
 ```powershell
-docker-compose down
-```
-To stop the services and **destroy** the database volume (useful if you need a clean slate):
-```powershell
-docker-compose down -v
+cd c:\Users\parth\deploy
+copy backend\.env.example backend\.env
+# Edit backend\.env and set OPENROUTER_API_KEY
+
+docker compose up -d --build
 ```
 
-### Local Development (Without Docker for Backend)
-If you prefer running the backend locally for debugging:
-1. Ensure PostgreSQL and Redis are running (you can start just them via `docker-compose up -d postgres redis`).
-2. Create a virtual environment: `python -m venv backend/venv`
-3. Activate it: `backend\venv\Scripts\activate`
-4. Install dependencies: `pip install -r backend/requirements.txt`
-5. Run the API: `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000` (Make sure your `main.py` is properly configured).
-6. Run Celery: `celery -A app.tasks.worker worker --loglevel=info` (Note: Celery is not natively supported on Windows, so running the worker inside Docker is highly recommended).
+- **Dashboard**: http://localhost:3000 (Deployr landing + live repair UI)
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/health
+
+### Frontend (local dev without Docker)
+
+```powershell
+cd frontend
+copy .env.local.example .env.local
+npm install
+npm run dev
+```
+
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` in `.env.local`.
+
+### Submit a repair session
+
+```powershell
+curl -X POST http://localhost:8000/api/v1/sessions `
+  -H "Content-Type: application/json" `
+  -d '{"url": "https://github.com/<owner>/<public-repo>"}'
+```
+
+### Stream live events
+
+Connect a WebSocket client to:
+
+`ws://localhost:8000/api/v1/sessions/{session_id}/stream`
+
+## Architecture
+
+| Layer | Location | Responsibility |
+|-------|----------|----------------|
+| API | `app/api/` | REST + WebSocket endpoints |
+| Orchestration | `app/orchestration/` | Deterministic repair workflow |
+| Agents | `app/agents/` | Structured JSON LLM agents |
+| Sandbox | `app/sandbox/` | Ephemeral Docker execution |
+| Builders | `app/builders/` | Node.js stack detection |
+| Patches | `app/patches/` | Diff validation & application |
+| GitHub | `app/github/` | Fork, push, PR |
+| Tasks | `app/tasks/` | Celery async workers |
+| Storage | `app/storage/` | PostgreSQL models |
+
+## MVP constraints
+
+- Public GitHub repos only
+- Node.js / npm / TypeScript projects
+- No monorepos, Python, Rust, or Docker-in-Docker
+- All builds run inside `sandbox-node` containers (2 CPU, 2GB RAM, 10 min timeout)
+- Patches are unified diffs — never direct blind file writes
+
+## Optional GitHub integration
+
+Set in `backend/.env`:
+
+- `GITHUB_TOKEN` — PAT with `repo` scope
+- `GITHUB_ORG` — organization to fork into
+
+Without these, the platform still clones public repos and runs the repair loop; push/PR steps are skipped.
+
+## Development
+
+```powershell
+docker compose logs -f api worker
+docker compose down      # stop
+docker compose down -v   # stop + wipe DB
+```
